@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>반디아동청소년발달센터 검사지 올리기</title>
+<meta name="description" content="검사지 사진이나 PDF를 올려 주세요.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="반디아동청소년발달센터 검사지 올리기">
+<meta property="og:description" content="검사지 사진이나 PDF를 올려 주세요.">
+<meta property="og:url" content="https://bandi57413475.github.io/bandi-sangdam/geomsaji.html">
+<meta property="og:image" content="https://bandi57413475.github.io/bandi-sangdam/og-geomsaji.png">
+<meta property="og:image:width" content="800"><meta property="og:image:height" content="400">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#FBF8E6;color:#2C2C2C;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+main{max-width:600px;margin:0 auto;padding:12px}
+.pp{background:#fff;border:1px solid #E3D88F;border-radius:12px;padding:14px 18px 24px}
+.top{display:block;width:100%;height:auto;border-radius:8px;margin:0 0 18px}
+h1{text-align:center;margin:0 0 8px;font-size:26px;color:#3A3408}
+.f{display:block;font-size:16px;font-weight:600;margin:18px 0 6px;color:#3A3408}
+input[type=text],input[type=date]{width:100%;height:50px;font:inherit;font-size:17px;border:1px solid #7A6E1E;border-radius:8px;padding:0 12px;background:#fff;color:#2C2C2C;-webkit-appearance:none;appearance:none;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+button{font:inherit;cursor:pointer}
+#pick{width:100%;min-height:92px;border:2px dashed #7A6E1E;border-radius:8px;background:#FBF8E6;color:#3A3408;font-size:17px;font-weight:600}
+ul{list-style:none;margin:10px 0 0;padding:0}
+li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #EFE8BE;font-size:15px}
+li img,li b{flex:none;width:52px;height:52px;object-fit:cover;border-radius:6px;background:#FBF8E6;display:flex;align-items:center;justify-content:center;font-size:13px;color:#3A3408}
+li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li em{font-style:normal;color:#4D6B12;font-weight:600}
+li button{flex:none;min-width:52px;height:44px;border:1px solid #7A6E1E;border-radius:8px;background:#fff;color:#3A3408;font-size:15px}
+#go{width:100%;height:54px;margin-top:20px;background:#FFE066;color:#3A3408;border:0;border-radius:8px;font-size:18px;font-weight:700}
+#go:disabled{background:#eee;color:#555}
+#msg{min-height:26px;margin-top:12px;text-align:center;color:#A32D2D;line-height:1.5}
+#done{text-align:center}#done h1{margin:26px 0 10px}#done p{font-size:17px;line-height:1.6;margin:0 0 20px}
+#more{height:48px;padding:0 20px;border:1px solid #7A6E1E;border-radius:8px;background:#fff;color:#3A3408;font-size:16px}
+</style></head><body><main>
+<div class="pp" id="form"><img class="top" src="banner.png" alt="반디아동청소년발달센터" width="1200" height="320"><h1>검사지 올리기</h1>
+<label class="f" for="kid">아이 이름</label><input type="text" id="kid" maxlength="30" autocomplete="off">
+<label class="f" for="birth">생년월일</label><input type="date" id="birth" min="1990-01-01">
+<span class="f">검사지 사진이나 PDF</span>
+<button type="button" id="pick">여기를 눌러 고르기<br>(여러 장 가능)</button>
+<input type="file" id="file" accept="image/*,application/pdf" multiple hidden aria-label="검사지 파일">
+<ul id="list"></ul>
+<button type="button" id="go">올리기</button><div id="msg" role="status"></div></div>
+<div class="pp" id="done" hidden><img class="top" src="banner.png" alt="반디아동청소년발달센터" width="1200" height="320"><h1>저장되었습니다.</h1><p>이 창은 닫으셔도 됩니다.</p><button type="button" id="more">검사지 더 올리기</button></div>
+</main><script>
+const API='https://script.google.com/macros/s/AKfycbzvYHc15Vxjh5Hh2uX61ayp9wLPgE6WgQ1Z7oYYMNhV-k_HHVdS61mv9Z22Ar-HHkUZSw/exec';
+const $=i=>document.getElementById(i),MAX=30*1024*1024;
+let items=[],busy=false;
+const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+const n=new Date();$('birth').max=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+const say=t=>{$('msg').textContent=t};
+const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+function draw(){
+ const u=$('list');u.textContent='';
+ items.forEach((it,i)=>{const l=document.createElement('li');let p;
+  if(isPdf(it.f)){p=document.createElement('b');p.textContent='PDF'}else{p=document.createElement('img');p.alt='';p.src=it.url;p.onerror=()=>{const b=document.createElement('b');b.textContent='사진';p.replaceWith(b)}}
+  const s=document.createElement('span');s.textContent=isPdf(it.f)?it.f.name:'사진 '+(i+1);l.append(p,s);
+  if(it.ok){const e=document.createElement('em');e.textContent='저장됨';l.append(e)}
+  else{const b=document.createElement('button');b.type='button';b.textContent='빼기';b.disabled=busy;b.onclick=()=>{items.splice(items.indexOf(it),1);URL.revokeObjectURL(it.url);draw()};l.append(b)}
+  u.append(l)});
+ if(!busy)$('go').textContent=items.length?items.filter(i=>!i.ok).length+'개 올리기':'올리기';
+}
+$('pick').onclick=()=>{if(!busy)$('file').click()};
+$('file').onchange=e=>{say('');let no='';
+ for(const f of e.target.files){
+  if(!isPdf(f)&&!/^image\//.test(f.type)&&!/\.(jpe?g|png|heic|heif)$/i.test(f.name)){no='사진이나 PDF만 올릴 수 있어요';continue}
+  if(f.size>MAX&&isPdf(f)){no='PDF가 너무 커요. 30MB보다 작은 파일로 올려 주세요';continue}
+  items.push({f,id:uid(),url:URL.createObjectURL(f)})}
+ e.target.value='';say(no);draw()};
+const b64=b=>new Promise((r,x)=>{const k=new FileReader();k.onload=()=>r(k.result.split(',')[1]);k.onerror=x;k.readAsDataURL(b)});
+async function ready(it){
+ if(isPdf(it.f))return b64(it.f);
+ const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=it.url});
+ if(!im){if(it.f.size>MAX)throw'big';return b64(it.f)}
+ const s=Math.min(1,2600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+ const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));c.width=c.height=0;return b64(b)}
+$('go').onclick=async()=>{
+ const kid=$('kid').value.replace(/\s+/g,''),birth=$('birth').value;
+ if(!kid){say('아이 이름을 써 주세요');return $('kid').focus()}
+ if(!birth||birth>$('birth').max||birth<'1990'){say('생년월일을 확인해 주세요');return $('birth').focus()}
+ const todo=items.filter(i=>!i.ok);
+ if(!todo.length)return say('검사지를 골라 주세요');
+ busy=true;say('');$('go').disabled=$('pick').disabled=$('kid').disabled=$('birth').disabled=true;draw();
+ let bad='';
+ for(let i=0;i<todo.length;i++){
+  $('go').textContent='올리고 있어요 ('+(i+1)+'/'+todo.length+')';
+  try{const data=await ready(todo[i]);
+   const r=await fetch(API,{method:'POST',body:JSON.stringify({id:todo[i].id,kid,birth,data})});
+   const j=await r.json();if(!j.ok)throw j.error;todo[i].ok=true;draw()}
+  catch(e){bad=e==='type'?'열 수 없는 파일이 있어요. 사진이나 PDF인지 확인해 주세요.':'저장되지 않은 것이 있어요. 잠시 뒤 다시 눌러 주세요.'}}
+ busy=false;$('go').disabled=$('pick').disabled=$('kid').disabled=$('birth').disabled=false;draw();
+ if(bad)return say(bad);
+ $('form').hidden=true;$('done').hidden=false;scrollTo(0,0)};
+$('more').onclick=()=>{items.forEach(i=>URL.revokeObjectURL(i.url));items=[];draw();say('');$('done').hidden=true;$('form').hidden=false;scrollTo(0,0)};
+addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
+</script></body></html>
